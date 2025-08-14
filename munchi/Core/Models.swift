@@ -93,6 +93,10 @@ enum VoteValue: Int, CaseIterable, Codable {
         case .love: return "heart.fill"
         }
     }
+    
+    var points: Int {
+        return self.rawValue
+    }
 }
 
 // MARK: - Selection

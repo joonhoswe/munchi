@@ -98,22 +98,46 @@ struct ContentView: View {
     }
     
     private var sessionActiveView: some View {
-        TabView {
-            NominateView(container: container)
-                .tabItem {
-                    Label("Nominate", systemImage: "plus.circle")
-                }
+        ZStack(alignment: .topTrailing) {
+            TabView {
+                NominateView(container: container)
+                    .tabItem {
+                        Label("Nominate", systemImage: "plus.circle")
+                    }
+                
+                VoteView(container: container)
+                    .tabItem {
+                        Label("Vote", systemImage: "hand.thumbsup")
+                    }
+                
+                ResultsView(container: container)
+                    .tabItem {
+                        Label("Results", systemImage: "chart.bar")
+                    }
+            }
             
-            VoteView(container: container)
-                .tabItem {
-                    Label("Vote", systemImage: "hand.thumbsup")
-                }
-            
-            ResultsView(container: container)
-                .tabItem {
-                    Label("Results", systemImage: "chart.bar")
-                }
+            // Real-time status indicator
+            if AppConfiguration.currentMode == .supabase {
+                realTimeStatusIndicator
+                    .padding()
+            }
         }
+    }
+    
+    private var realTimeStatusIndicator: some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(.green)
+                .frame(width: 8, height: 8)
+            
+            Text("Live")
+                .font(.caption2)
+                .fontWeight(.medium)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(.ultraThinMaterial, in: Capsule())
     }
 }
 

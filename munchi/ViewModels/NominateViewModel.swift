@@ -108,11 +108,9 @@ class NominateViewModel: ObservableObject {
         guard let sessionCode = container.currentSession?.code else { return }
         
         do {
-            async let itemsTask = container.itemService.getItems(sessionCode: sessionCode)
-            async let participantsTask = container.sessionService.getParticipants(sessionCode: sessionCode)
-            
-            self.items = try await itemsTask
-            self.participants = try await participantsTask
+            // Use real-time data if available, otherwise fetch from services
+            self.items = await container.getCurrentItems()
+            self.participants = await container.getCurrentParticipants()
         } catch {
             errorMessage = error.localizedDescription
         }

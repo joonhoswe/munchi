@@ -31,9 +31,9 @@ class ResultsViewModel: ObservableObject {
         errorMessage = nil
         
         do {
-            // Get items and scores
-            let items = try await container.itemService.getItems(sessionCode: sessionCode)
-            let scores = try await container.voteService.getItemScores(sessionCode: sessionCode)
+            // Get items and scores (use real-time data if available)
+            let items = await container.getCurrentItems()
+            let scores = await container.getCurrentItemScores()
             
             // Compute selection
             let result = try await container.selectionService.computeSelection(

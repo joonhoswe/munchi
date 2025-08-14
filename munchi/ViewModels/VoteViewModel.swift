@@ -32,13 +32,11 @@ class VoteViewModel: ObservableObject {
         errorMessage = nil
         
         do {
-            // Load items
-            items = try await container.itemService.getItems(sessionCode: sessionCode)
+            // Use real-time data if available
+            items = await container.getCurrentItems()
+            itemScores = await container.getCurrentItemScores()
             
-            // Load scores
-            itemScores = try await container.voteService.getItemScores(sessionCode: sessionCode)
-            
-            // Load user's votes
+            // Load user's votes (always fetch these as they're user-specific)
             var votes: [UUID: VoteValue] = [:]
             for item in items {
                 if let vote = try await container.voteService.getVote(
