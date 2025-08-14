@@ -71,50 +71,25 @@ struct NominateView: View {
     }
     
     private var nominateItemsView: some View {
-        ScrollView {
-            LazyVStack(spacing: 0) {
-                if let session = container.currentSession {
-                    sessionInfoSection(session)
-                        .listRowInsets(EdgeInsets())
-                        .background(Color(UIColor.secondarySystemGroupedBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .padding(.horizontal)
-                        .padding(.top)
-                }
-                
-                addItemSection
-                    .listRowInsets(EdgeInsets())
-                    .background(Color(UIColor.secondarySystemGroupedBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .padding(.horizontal)
-                    .padding(.top)
-                
-                if !viewModel.items.isEmpty {
-                    nominatedItemsSection
-                        .listRowInsets(EdgeInsets())
-                        .background(Color(UIColor.secondarySystemGroupedBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .padding(.horizontal)
-                        .padding(.top)
-                }
-                
-                if let errorMessage = viewModel.errorMessage {
-                    VStack {
-                        Text(errorMessage)
-                            .foregroundStyle(.red)
-                            .padding()
-                    }
-                    .background(Color(UIColor.secondarySystemGroupedBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .padding(.horizontal)
-                    .padding(.top)
-                }
-                
-                // Add bottom padding to ensure content isn't cut off
-                Spacer()
-                    .frame(height: 100)
+        VStack(spacing: 16) {
+            if let session = container.currentSession {
+                sessionInfoSection(session)
             }
+            
+            addItemSection
+            
+            if !viewModel.items.isEmpty {
+                nominatedItemsSection
+            }
+            
+            if let errorMessage = viewModel.errorMessage {
+                errorSection(errorMessage)
+            }
+            
+            Spacer()
         }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
         .background(Color(UIColor.systemGroupedBackground))
         .refreshable {
             await viewModel.loadData()
@@ -132,40 +107,53 @@ struct NominateView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Session Info")
                 .font(.headline)
-                .foregroundStyle(.primary)
+                .fontWeight(.semibold)
             
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(spacing: 8) {
                 HStack {
-                    Text("Restaurant:")
+                    Text("Restaurant")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     Spacer()
                     Text(session.restaurant)
+                        .font(.subheadline)
                         .fontWeight(.medium)
                 }
                 
                 HStack {
-                    Text("Budget:")
+                    Text("Budget")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     Spacer()
                     Text(session.budgetCents.formattedAsCurrency)
+                        .font(.subheadline)
                         .fontWeight(.medium)
                         .monospacedDigit()
                 }
                 
                 if !session.dietaryTags.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Dietary Considerations:")
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 4) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("Dietary Tags")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                        }
+                        
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 6) {
                             ForEach(session.dietaryTags, id: \.self) { tag in
-                                HStack {
+                                HStack(spacing: 4) {
                                     if let dietaryTag = DietaryTag.allCases.first(where: { $0.rawValue == tag }) {
                                         Image(systemName: dietaryTag.sfSymbol)
+                                            .font(.caption2)
                                     }
                                     Text(tag)
-                                    Spacer()
+                                        .font(.caption2)
+                                        .lineLimit(1)
                                 }
-                                .font(.caption)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(Color.secondary.opacity(0.1))
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 3)
+                                .background(Color(.systemGray6))
                                 .clipShape(Capsule())
                             }
                         }
@@ -176,66 +164,66 @@ struct NominateView: View {
                     item: "Join our Munchi session! Code: \(session.code)"
                 ) {
                     Label("Share Session", systemImage: "square.and.arrow.up")
+                        .font(.caption)
                 }
                 .buttonStyle(.bordered)
+                .controlSize(.small)
             }
         }
-        .padding()
+        .padding(16)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
     }
     
     private var addItemSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Add Menu Item")
                 .font(.headline)
-                .foregroundStyle(.primary)
+                .fontWeight(.semibold)
             
-            VStack(spacing: 16) {
-                TextField("Item Name", text: $viewModel.itemName)
-                    .textContentType(.none)
-                    .textFieldStyle(.roundedBorder)
-                
-                HStack {
-                    Text("Price")
-                    Spacer()
-                    Text("$")
-                    TextField("0.00", text: $viewModel.itemPriceText)
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
-                        .monospacedDigit()
+            VStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Item Name")
+                        .font(.caption)
+                        .fontWeight(.medium)
+                        .foregroundStyle(.secondary)
+                    
+                    TextField("Enter item name", text: $viewModel.itemName)
+                        .textContentType(.none)
                         .textFieldStyle(.roundedBorder)
-                        .frame(maxWidth: 100)
+                        .font(.subheadline)
+                }
+                
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Price")
+                        .font(.caption)
+                        .fontWeight(.medium)
+                        .foregroundStyle(.secondary)
+                    
+                    HStack {
+                        Text("$")
+                            .font(.subheadline)
+                            .fontWeight(.medium)
+                            .foregroundStyle(.secondary)
+                        
+                        TextField("0.00", text: $viewModel.itemPriceText)
+                            .keyboardType(.decimalPad)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.subheadline)
+                            .fontWeight(.medium)
+                            .monospacedDigit()
+                    }
                 }
                 
                 if !DietaryTag.allCases.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text("Tags (Optional)")
-                            .font(.subheadline)
+                            .font(.caption)
+                            .fontWeight(.medium)
                             .foregroundStyle(.secondary)
                         
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 8) {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 8) {
                             ForEach(DietaryTag.allCases, id: \.rawValue) { tag in
-                                Button {
-                                    viewModel.toggleItemTag(tag.rawValue)
-                                } label: {
-                                    HStack {
-                                        Image(systemName: tag.sfSymbol)
-                                            .font(.caption)
-                                        Text(tag.rawValue)
-                                            .font(.caption)
-                                    }
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(
-                                        viewModel.selectedItemTags.contains(tag.rawValue) ?
-                                        Color.blue.opacity(0.2) : Color.gray.opacity(0.1)
-                                    )
-                                    .foregroundStyle(
-                                        viewModel.selectedItemTags.contains(tag.rawValue) ?
-                                        Color.blue : Color.primary
-                                    )
-                                    .clipShape(Capsule())
-                                }
-                                .buttonStyle(.plain)
+                                dietaryTagButton(for: tag)
                             }
                         }
                     }
@@ -249,9 +237,73 @@ struct NominateView: View {
                 .disabled(!viewModel.canAddItem || viewModel.isAddingItem)
                 .buttonStyle(.borderedProminent)
                 .frame(maxWidth: .infinity)
+                .controlSize(.regular)
             }
         }
-        .padding()
+        .padding(16)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+    }
+    
+    private func dietaryTagButton(for tag: DietaryTag) -> some View {
+        Button {
+            viewModel.toggleItemTag(tag.rawValue)
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: tag.sfSymbol)
+                    .font(.footnote)
+                    .foregroundStyle(viewModel.selectedItemTags.contains(tag.rawValue) ? 
+                                   .blue : .secondary)
+                    .frame(width: 14)
+                
+                Text(tag.rawValue)
+                    .font(.footnote)
+                    .fontWeight(.medium)
+                    .foregroundStyle(viewModel.selectedItemTags.contains(tag.rawValue) ? 
+                                   .blue : .primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                
+                Spacer()
+                
+                Image(systemName: viewModel.selectedItemTags.contains(tag.rawValue) ? 
+                      "checkmark.circle.fill" : "circle")
+                    .font(.footnote)
+                    .foregroundStyle(viewModel.selectedItemTags.contains(tag.rawValue) ? 
+                                   .blue : .secondary)
+                    .frame(width: 14)
+            }
+            .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(viewModel.selectedItemTags.contains(tag.rawValue) ? 
+                         Color.blue.opacity(0.1) : Color(.systemGray6))
+                    .stroke(viewModel.selectedItemTags.contains(tag.rawValue) ? 
+                           Color.blue : Color.clear, lineWidth: 1.5)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(tag.rawValue) dietary tag")
+        .accessibilityAddTraits(viewModel.selectedItemTags.contains(tag.rawValue) ? .isSelected : [])
+    }
+    
+    private func errorSection(_ errorMessage: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.red)
+                Text("Error")
+                    .font(.headline)
+                    .fontWeight(.semibold)
+            }
+            
+            Text(errorMessage)
+                .font(.subheadline)
+                .foregroundStyle(.red)
+        }
+        .padding(16)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
     }
     
     private var nominatedItemsSection: some View {
@@ -259,7 +311,7 @@ struct NominateView: View {
             HStack {
                 Text("Nominated Items (\(container.liveItems.isEmpty ? viewModel.items.count : container.liveItems.count))")
                     .font(.headline)
-                    .foregroundStyle(.primary)
+                    .fontWeight(.semibold)
                 
                 if !container.liveItems.isEmpty {
                     Image(systemName: "wifi")
@@ -280,12 +332,13 @@ struct NominateView: View {
                             await viewModel.deleteItem(item)
                         }
                     }
-                    .background(Color(UIColor.tertiarySystemGroupedBackground))
+                    .background(Color(.systemGray6))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
             }
         }
-        .padding()
+        .padding(16)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 

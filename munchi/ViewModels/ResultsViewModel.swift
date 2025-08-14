@@ -35,12 +35,16 @@ class ResultsViewModel: ObservableObject {
             let items = await container.getCurrentItems()
             let scores = await container.getCurrentItemScores()
             
+            // Get participant count
+            let participants = await container.getCurrentParticipants()
+            
             // Compute selection
             let result = try await container.selectionService.computeSelection(
                 items: items,
                 scores: scores,
                 budgetCents: session.budgetCents,
-                dietaryTags: session.dietaryTags
+                dietaryTags: session.dietaryTags,
+                participantCount: participants.count
             )
             
             self.selection = result

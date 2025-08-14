@@ -111,6 +111,20 @@ struct Selection {
     let items: [ItemSelection]
     let totalCents: Int
     let rationale: String
+    let participantCount: Int
+    
+    var perPersonCents: Int {
+        guard participantCount > 0 else { return 0 }
+        return Int(ceil(Double(totalCents) / Double(participantCount)))
+    }
+    
+    var perPersonAmount: String {
+        return perPersonCents.formattedAsCurrency
+    }
+    
+    var totalAmount: String {
+        return totalCents.formattedAsCurrency
+    }
 }
 
 // MARK: - Common Dietary Tags
@@ -119,8 +133,8 @@ enum DietaryTag: String, CaseIterable {
     case vegan = "Vegan"
     case glutenFree = "Gluten-Free"
     case spicy = "Spicy"
-    case dairy = "Contains Dairy"
-    case nuts = "Contains Nuts"
+    case dairy = "Has Dairy"
+    case nuts = "Has Nuts"
     
     var sfSymbol: String {
         switch self {

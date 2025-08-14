@@ -9,14 +9,14 @@ import Foundation
 
 // MARK: - Protocol
 protocol SelectionServiceProtocol {
-    func computeSelection(items: [Item], scores: [UUID: Int], budgetCents: Int, dietaryTags: [String]) async throws -> Selection
+    func computeSelection(items: [Item], scores: [UUID: Int], budgetCents: Int, dietaryTags: [String], participantCount: Int) async throws -> Selection
 }
 
 // MARK: - In-Memory Implementation
 @MainActor
 class InMemorySelectionService: SelectionServiceProtocol, ObservableObject {
     
-    func computeSelection(items: [Item], scores: [UUID: Int], budgetCents: Int, dietaryTags: [String]) async throws -> Selection {
+    func computeSelection(items: [Item], scores: [UUID: Int], budgetCents: Int, dietaryTags: [String], participantCount: Int) async throws -> Selection {
         // Create scored items
         let scoredItems = items.compactMap { item -> (item: Item, score: Int)? in
             let score = scores[item.id] ?? 0
@@ -91,7 +91,7 @@ class InMemorySelectionService: SelectionServiceProtocol, ObservableObject {
             hasVegetarianConstraint: hasVegetarianConstraint
         )
         
-        return Selection(items: selectedItems, totalCents: totalCents, rationale: rationale)
+        return Selection(items: selectedItems, totalCents: totalCents, rationale: rationale, participantCount: participantCount)
     }
     
     private func generateRationale(selectedItems: [ItemSelection], totalCents: Int, budgetCents: Int, hasVegetarianConstraint: Bool) -> String {
